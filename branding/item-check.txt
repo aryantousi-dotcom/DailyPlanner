@@ -1,0 +1,50 @@
+pageItems=43 groups=6 layers=1
+0 GroupItem name=06-details parent=Layer
+1 PathItem name= parent=GroupItem
+2 PathItem name= parent=GroupItem
+3 PathItem name= parent=GroupItem
+4 PathItem name= parent=GroupItem
+5 GroupItem name=05-completion parent=Layer
+6 PathItem name= parent=GroupItem
+7 PathItem name= parent=GroupItem
+8 PathItem name= parent=GroupItem
+9 PathItem name= parent=GroupItem
+10 PathItem name= parent=GroupItem
+11 PathItem name= parent=GroupItem
+12 GroupItem name=04-tasks parent=Layer
+13 PathItem name= parent=GroupItem
+14 PathItem name= parent=GroupItem
+15 PathItem name= parent=GroupItem
+16 PathItem name= parent=GroupItem
+17 PathItem name= parent=GroupItem
+18 PathItem name= parent=GroupItem
+19 PathItem name= parent=GroupItem
+20 PathItem name= parent=GroupItem
+21 PathItem name= parent=GroupItem
+22 PathItem name= parent=GroupItem
+23 GroupItem name=03-calendar parent=Layer
+24 PathItem name= parent=GroupItem
+25 PathItem name= parent=GroupItem
+26 PathItem name= parent=GroupItem
+27 PathItem name= parent=GroupItem
+28 PathItem name= parent=GroupItem
+29 PathItem name= parent=GroupItem
+30 PathItem name= parent=GroupItem
+31 PathItem name= parent=GroupItem
+32 GroupItem name=02-shadow parent=Layer
+33 PathItem name= parent=GroupItem
+34 GroupItem name=01-background parent=Layer
+35 PathItem name= parent=GroupItem
+36 PathItem name= parent=GroupItem
+37 PathItem name= parent=GroupItem
+38 PathItem name= parent=GroupItem
+39 PathItem name= parent=GroupItem
+40 PathItem name= parent=GroupItem
+41 PathItem name= parent=GroupItem
+42 PathItem name= parent=GroupItem
+G 0 name=06-details items=4 parent=Layer
+G 1 name=05-completion items=6 parent=Layer
+G 2 name=04-tasks items=10 parent=Layer
+G 3 name=03-calendar items=8 parent=Layer
+G 4 name=02-shadow items=1 parent=Layer
+G 5 name=01-background items=8 parent=Layer

@@ -1,0 +1,1 @@
+var d=app.open(new File("C:/Users/ASUS/AndroidStudioProjects/DailyPlanner/branding/DailyPlanner-Icon-Layered.ai")); var f=new File("C:/Users/ASUS/AndroidStudioProjects/DailyPlanner/branding/layers-before.txt"); f.open("w"); f.writeln(d.name+" layers="+d.layers.length); for(var i=0;i<d.layers.length;i++)f.writeln(i+" "+d.layers[i].name+" visible="+d.layers[i].visible); f.close();

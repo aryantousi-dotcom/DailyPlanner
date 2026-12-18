@@ -1,0 +1,71 @@
+[Reading 67 lines from start (total: 67 lines, 0 remaining)]
+
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="bg" x1="120" y1="70" x2="910" y2="960" gradientUnits="userSpaceOnUse"><stop stop-color="#171B3B"/><stop offset=".48" stop-color="#35346F"/><stop offset="1" stop-color="#126E78"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#9B8CFF" stop-opacity=".42"/><stop offset="1" stop-color="#9B8CFF" stop-opacity="0"/></radialGradient>
+ <linearGradient id="glass" x1="250" y1="170" x2="770" y2="850" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6ECFA"/></linearGradient>
+ <linearGradient id="header" x1="300" y1="180" x2="720" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#9D91FF"/><stop offset="1" stop-color="#5B65C8"/></linearGradient>
+ <linearGradient id="mint" x1="570" y1="580" x2="840" y2="850" gradientUnits="userSpaceOnUse"><stop stop-color="#8AF5D7"/><stop offset="1" stop-color="#21B99F"/></linearGradient>
+ <linearGradient id="line" x1="390" y1="430" x2="700" y2="700" gradientUnits="userSpaceOnUse"><stop stop-color="#737BC2"/><stop offset="1" stop-color="#B8C1DF"/></linearGradient>
+ <filter id="shadow" x="100" y="90" width="850" height="900" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="30"/></filter>
+ <filter id="glow" x="430" y="450" width="570" height="570" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="25"/></filter>
+</defs>
+<!-- LAYER 01 / BACKGROUND -->
+<g id="01-background" inkscape:groupmode="layer" inkscape:label="01 - Background">
+ <rect width="1024" height="1024" fill="url(#bg)"/>
+ <circle cx="825" cy="175" r="290" fill="url(#halo)"/>
+ <circle cx="180" cy="850" r="280" fill="#35D6BC" opacity=".10"/>
+ <path d="M125 305C250 140 430 94 610 126" fill="none" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="5" stroke-linecap="round"/>
+ <path d="M95 740C210 870 350 930 500 916" fill="none" stroke="#8AF5D7" stroke-opacity=".12" stroke-width="4" stroke-linecap="round"/>
+ <circle cx="824" cy="315" r="8" fill="#FFFFFF" opacity=".75"/><circle cx="180" cy="280" r="6" fill="#8AF5D7"/>
+ <path d="M828 390l8 20 20 8-20 8-8 20-8-20-20-8 20-8z" fill="#FFFFFF" opacity=".48"/>
+</g>
+<!-- LAYER 02 / CALENDAR SHADOW -->
+<g id="02-shadow" inkscape:groupmode="layer" inkscape:label="02 - Soft shadow">
+ <rect x="202" y="138" width="620" height="760" rx="112" fill="#080D27" opacity=".48" filter="url(#shadow)"/>
+</g>
+<!-- LAYER 03 / CALENDAR BODY -->
+<g id="03-calendar" inkscape:groupmode="layer" inkscape:label="03 - Calendar body">
+ <rect x="222" y="154" width="580" height="730" rx="94" fill="url(#glass)"/>
+ <path d="M222 248Q222 154 316 154H708Q802 154 802 248V380H222Z" fill="url(#header)"/>
+ <path d="M222 320H802V380H222Z" fill="#FFFFFF" opacity=".12"/>
+ <rect x="344" y="112" width="42" height="142" rx="21" fill="#D9E1F7"/>
+ <rect x="638" y="112" width="42" height="142" rx="21" fill="#D9E1F7"/>
+ <rect x="356" y="124" width="18" height="104" rx="9" fill="#F8FBFF"/>
+ <rect x="650" y="124" width="18" height="104" rx="9" fill="#F8FBFF"/>
+ <path d="M276 414H748" stroke="#D8DEEF" stroke-width="3"/>
+</g>
+<!-- LAYER 04 / TASK ROWS -->
+<g id="04-tasks" inkscape:groupmode="layer" inkscape:label="04 - Tasks and schedule">
+ <rect x="292" y="458" width="66" height="66" rx="20" fill="#6C70C5"/>
+ <path d="M309 491l13 13 27-31" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+ <rect x="390" y="472" width="270" height="22" rx="11" fill="#7D85BD"/>
+ <rect x="390" y="507" width="190" height="13" rx="6.5" fill="#CBD2E7"/>
+ <rect x="292" y="570" width="66" height="66" rx="20" fill="#E0E5F2"/>
+ <rect x="390" y="584" width="238" height="22" rx="11" fill="#AEB8D4"/>
+ <rect x="390" y="619" width="155" height="13" rx="6.5" fill="#D2D9EA"/>
+ <rect x="292" y="682" width="66" height="66" rx="20" fill="#E0E5F2"/>
+ <rect x="390" y="696" width="205" height="22" rx="11" fill="#AEB8D4"/>
+ <rect x="390" y="731" width="130" height="13" rx="6.5" fill="#D2D9EA"/>
+</g>
+<!-- LAYER 05 / COMPLETION BADGE -->
+<g id="05-completion" inkscape:groupmode="layer" inkscape:label="05 - Focus and completion badge">
+ <circle cx="718" cy="724" r="176" fill="#07152B" opacity=".32" filter="url(#glow)"/>
+ <circle cx="704" cy="708" r="154" fill="#14284C" opacity=".18"/>
+ <circle cx="692" cy="690" r="148" fill="url(#mint)"/>
+ <circle cx="692" cy="690" r="126" fill="none" stroke="#D8FFF5" stroke-opacity=".45" stroke-width="3"/>
+ <path d="M610 690l55 55 112-132" fill="none" stroke="#FFFFFF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M742 557c28 11 50 31 65 57" fill="none" stroke="#FFFFFF" stroke-opacity=".65" stroke-width="10" stroke-linecap="round"/>
+</g>
+<!-- LAYER 06 / SPARKS -->
+<g id="06-details" inkscape:groupmode="layer" inkscape:label="06 - Finishing details">
+ <path d="M190 510l9 23 23 9-23 9-9 23-9-23-23-9 23-9z" fill="#8AF5D7" opacity=".8"/>
+ <path d="M817 474l7 17 17 7-17 7-7 17-7-17-17-7 17-7z" fill="#FFFFFF" opacity=".7"/>
+ <circle cx="244" cy="790" r="9" fill="#8AF5D7" opacity=".6"/>
+ <circle cx="855" cy="820" r="7" fill="#FFFFFF" opacity=".55"/>
+</g>
+</svg>
+
+[executed on device: DESKTOP-S9OEPJF (27826019-57c3-4e07-b167-32a429e67f2b)]

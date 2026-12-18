@@ -1,0 +1,136 @@
+package ir.dailyplanner.app;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.os.Build;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+
+/** Shared theme handling and the app's right-edge back-swipe gesture. */
+public class BaseActivity extends Activity {
+    private static final float EDGE_SIZE_DP = 32f;
+    private static final float BACK_SWIPE_DISTANCE_DP = 105f;
+    private static final float BACK_SWIPE_MAX_VERTICAL_DP = 90f;
+
+    private float downX;
+    private float downY;
+    private boolean edgeGesture;
+    private int edgeSize;
+    private Object systemBackCallback;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        edgeSize = dp(EDGE_SIZE_DP);
+
+        // Set the window background before content inflation to avoid a default-color flash.
+        getWindow().setBackgroundDrawable(ThemeUtils.backgroundDrawable(this));
+
+        // Bridge Android's predictive-back dispatcher to the existing Activity back flow.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            systemBackCallback = Api33Back.register(this);
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (systemBackCallback != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Api33Back.unregister(this, systemBackCallback);
+            systemBackCallback = null;
+        }
+        super.onDestroy();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        applyThemeToContent();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            applyThemeToContent();
+        }
+    }
+
+    /** Applies the selected theme to the activity's actual content root. */
+    private void applyThemeToContent() {
+        View content = findViewById(android.R.id.content);
+        if (content == null) {
+            return;
+        }
+
+        View root = content;
+        if (content instanceof ViewGroup && ((ViewGroup) content).getChildCount() > 0) {
+            root = ((ViewGroup) content).getChildAt(0);
+        }
+
+        ThemeUtils.apply(this, root);
+        root.requestLayout();
+        root.invalidate();
+    }
+
+    /** API-isolated access keeps Android 12 and earlier free of API 33 class references. */
+    private static final class Api33Back {
+        static Object register(Activity activity) {
+            OnBackInvokedCallback callback = activity::finish;
+            activity.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback);
+            return callback;
+        }
+
+        static void unregister(Activity activity, Object callback) {
+            activity.getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(
+                    (OnBackInvokedCallback) callback);
+        }
+    }
+
+    private int dp(float value) {
+        return (int) (getResources().getDisplayMetrics().density * value + 0.5f);
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        final float density = getResources().getDisplayMetrics().density;
+        final float screenWidth = getResources().getDisplayMetrics().widthPixels;
+
+        switch (event.getAction()) {
+            case MotionEvent.ACTION_DOWN:
+                downX = event.getX();
+                downY = event.getY();
+                // Back is intentionally triggered only by a right-edge swipe toward the left.
+                edgeGesture = downX >= screenWidth - edgeSize;
+                break;
+
+            case MotionEvent.ACTION_UP:
+                if (edgeGesture) {
+                    float deltaX = event.getX() - downX;
+                    float deltaY = event.getY() - downY;
+                    edgeGesture = false;
+
+                    boolean swipedInward = deltaX < -BACK_SWIPE_DISTANCE_DP * density;
+                    boolean mostlyHorizontal =
+                            Math.abs(deltaY) < BACK_SWIPE_MAX_VERTICAL_DP * density;
+                    if (swipedInward && mostlyHorizontal) {
+                        finish();
+                        return true;
+                    }
+                }
+                break;
+
+            case MotionEvent.ACTION_CANCEL:
+                edgeGesture = false;
+                break;
+
+            default:
+                break;
+        }
+
+        return super.dispatchTouchEvent(event);
+    }
+}

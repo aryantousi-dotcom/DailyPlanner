@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/mainRoot" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="16dp" android:layoutDirection="rtl" android:background="#F5F6FA">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="برنامه‌ریز روزانه" android:textColor="#20284A" android:textSize="27sp" android:textStyle="bold"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp"
+        android:text="کارهایت را مرتب کن و با خیال راحت پیش برو" android:textColor="#78809A" android:textSize="14sp"/>
+    <TextView android:id="@+id/summaryText" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="14dp" android:padding="14dp" android:background="#E8EBFA"
+        android:textColor="#394B91" android:textStyle="bold" android:text="۰ فعالیت"/>
+    <EditText android:id="@+id/searchInput" android:layout_width="match_parent" android:layout_height="48dp"
+        android:layout_marginTop="12dp" android:paddingStart="14dp" android:paddingEnd="14dp"
+        android:hint="جست‌وجوی عنوان، توضیحات یا دسته..." android:singleLine="true"
+        android:inputType="text" android:backgroundTint="#4557A5"/>
+    <Spinner android:id="@+id/filterSpinner" android:layout_width="match_parent" android:layout_height="48dp"
+        android:layout_marginTop="4dp"/>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="8dp">
+        <ListView android:id="@+id/taskList" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:divider="@android:color/transparent" android:dividerHeight="8dp"
+            android:clipToPadding="false" android:paddingBottom="10dp" android:background="@android:color/transparent"/>
+        <TextView android:id="@+id/emptyText" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:gravity="center"
+            android:text="هنوز فعالیتی ثبت نکرده‌ای.\nبا دکمه زیر اولین کار خودت را اضافه کن."
+            android:textColor="#9299AD" android:textSize="15sp" android:lineSpacingExtra="8dp"/>
+    </FrameLayout>
+    <Button android:id="@+id/addButton" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp" android:text="＋  افزودن فعالیت جدید" android:textSize="16sp"
+        android:minHeight="54dp" android:backgroundTint="#4557A5"/>
+    <LinearLayout android:id="@+id/bottomNavigation" android:layout_width="match_parent" android:layout_height="78dp"
+        android:orientation="horizontal" android:gravity="center" android:background="#FFFFFF"
+        android:elevation="10dp" android:paddingTop="5dp" android:paddingBottom="5dp">
+        <LinearLayout android:id="@+id/navSettings" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:clickable="true" android:focusable="true">
+            <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:text="⚙" android:textSize="27sp" android:textColor="#78809A"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="تنظیمات" android:textSize="13sp" android:textColor="#78809A"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/navCalendar" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:clickable="true" android:focusable="true">
+            <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:text="▦" android:textSize="37sp" android:translationY="-9dp" android:textColor="#78809A"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="تقویم" android:textSize="13sp" android:textColor="#78809A"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/navHome" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:clickable="true" android:focusable="true">
+            <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:text="⌂" android:textSize="29sp" android:textColor="#4557A5"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="خانه" android:textSize="13sp" android:textStyle="bold" android:textColor="#4557A5"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/navHabits" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:clickable="true" android:focusable="true">
+            <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:text="✓" android:textSize="27sp" android:textColor="#78809A"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="عادت‌های من" android:textSize="12sp" android:textColor="#78809A"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/navTimer" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:clickable="true" android:focusable="true">
+            <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:text="⏱" android:textSize="37sp" android:textStyle="bold" android:fontFamily="sans" android:textColor="#78809A"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="تایمر" android:textSize="13sp" android:textColor="#78809A"/>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

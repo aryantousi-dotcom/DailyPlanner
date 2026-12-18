@@ -1,0 +1,8 @@
+Document: DailyPlanner-Icon-Layered.ai
+Layers: 6
+1. 06 - Finishing details
+2. 05 - Focus and completion badge
+3. 04 - Tasks and schedule
+4. 03 - Calendar body
+5. 02 - Soft shadow
+6. 01 - Background

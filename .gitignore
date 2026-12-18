@@ -1,0 +1,27 @@
+﻿.gradle/
+.idea/
+**/build/
+local.properties
+*.iml
+.DS_Store
+Thumbs.db
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local backups and generated archives
+DailyPlanner-*.zip
+*.bak
+*.before-*
+# Local screenshots and generated exports
+# Do not commit local machine configuration
+keystore.properties
+*.jks
+*.keystore
+
+
+# Root-level screenshots used during development
+/form-light-final.png
+/main-screen.png
+/nav-screen-test.png
+

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#F5F6FA" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="22dp" android:layoutDirection="rtl">
+        <Button android:id="@+id/backButton" android:layout_width="wrap_content" android:layout_height="48dp"
+            android:layout_gravity="left" android:layout_marginTop="14dp" android:layout_marginBottom="16dp"
+            android:minWidth="112dp" android:layoutDirection="ltr" android:text="← بازگشت"
+            android:textColor="#394B91" android:backgroundTint="#E8EBFA"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="ثبت فعالیت" android:textColor="#20284A" android:textSize="25sp"
+            android:textStyle="bold" android:layout_marginBottom="22dp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="عنوان فعالیت" android:textColor="#39415F" android:textStyle="bold"/>
+        <EditText android:id="@+id/titleInput" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:hint="مثلاً مطالعه درس اندروید" android:inputType="textCapSentences"
+            android:backgroundTint="#4557A5" android:layout_marginTop="6dp" android:padding="12dp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="توضیحات" android:textColor="#39415F" android:textStyle="bold" android:layout_marginTop="18dp"/>
+        <EditText android:id="@+id/descriptionInput" android:layout_width="match_parent" android:layout_height="100dp"
+            android:gravity="top|right" android:hint="جزئیات بیشتر درباره این فعالیت..."
+            android:inputType="textMultiLine|textCapSentences" android:backgroundTint="#4557A5"
+            android:layout_marginTop="6dp" android:padding="12dp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="دسته‌بندی" android:textColor="#39415F" android:textStyle="bold" android:layout_marginTop="16dp"/>
+        <Spinner android:id="@+id/categorySpinner" android:layout_width="match_parent" android:layout_height="48dp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="اولویت" android:textColor="#39415F" android:textStyle="bold" android:layout_marginTop="12dp"/>
+        <Spinner android:id="@+id/prioritySpinner" android:layout_width="match_parent" android:layout_height="48dp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="تکرار فعالیت" android:textColor="#39415F" android:textStyle="bold" android:layout_marginTop="12dp"/>
+        <Spinner android:id="@+id/recurrenceSpinner" android:layout_width="match_parent" android:layout_height="48dp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="تاریخ انجام" android:textColor="#39415F" android:textStyle="bold" android:layout_marginTop="18dp"/>
+        <Button android:id="@+id/chooseDate" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="انتخاب تاریخ" android:backgroundTint="#E8EBFA" android:textColor="#394B91"/>
+        <TextView android:id="@+id/dateValue" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="#252B45" android:textSize="15sp" android:gravity="center" android:padding="6dp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="ساعت انجام" android:textColor="#39415F" android:textStyle="bold" android:layout_marginTop="10dp"/>
+        <Button android:id="@+id/chooseTime" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="انتخاب ساعت" android:backgroundTint="#E8EBFA" android:textColor="#394B91"/>
+        <TextView android:id="@+id/timeValue" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="#252B45" android:textSize="15sp" android:gravity="center" android:padding="6dp"/>
+        <Button android:id="@+id/saveButton" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="ذخیره فعالیت" android:minHeight="54dp" android:layout_marginTop="24dp"
+            android:layout_marginBottom="20dp" android:backgroundTint="#4557A5"/>
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#F5F6FA">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="22dp" android:layoutDirection="rtl">
+        <Button android:id="@+id/backButton" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_gravity="left" android:layout_marginTop="14dp" android:layout_marginBottom="16dp" android:minWidth="112dp" android:paddingStart="18dp" android:paddingEnd="18dp" android:layoutDirection="ltr" android:text="← بازگشت" android:textColor="#394B91" android:backgroundTint="#E8EBFA" android:clickable="true" android:focusable="true"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="جزئیات فعالیت" android:textColor="#20284A" android:textSize="24sp" android:textStyle="bold" android:layout_marginBottom="24dp"/>
+        <TextView android:id="@+id/detailTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#252B45" android:textSize="22sp" android:textStyle="bold"/>
+        <TextView android:id="@+id/detailDescription" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#687089" android:textSize="16sp" android:lineSpacingExtra="6dp" android:layout_marginTop="18dp"/>
+        <TextView android:id="@+id/detailDate" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#394B91" android:textSize="15sp" android:layout_marginTop="24dp"/>
+        <TextView android:id="@+id/detailTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#394B91" android:textSize="15sp" android:layout_marginTop="10dp"/>
+        <TextView android:id="@+id/detailStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#008F80" android:textSize="15sp" android:layout_marginTop="10dp"/>
+        <Button android:id="@+id/toggleButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="تغییر وضعیت انجام" android:layout_marginTop="28dp" android:backgroundTint="#00A896"/>
+        <Button android:id="@+id/editButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ویرایش فعالیت" android:backgroundTint="#4557A5"/>
+        <Button android:id="@+id/deleteButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="حذف فعالیت" android:backgroundTint="#C94C4C"/>
+    </LinearLayout>
+</ScrollView>

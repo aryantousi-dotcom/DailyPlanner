@@ -1,0 +1,2 @@
+DailyPlanner-Icon-Layered.ai layers=1
+0 Layer 1 visible=true

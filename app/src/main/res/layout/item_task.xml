@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="15dp" android:layoutDirection="rtl" android:background="#FFFFFF">
+    <CheckBox android:id="@+id/taskCheck" android:layout_width="wrap_content" android:layout_height="wrap_content" android:buttonTint="#00A896" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingStart="8dp">
+        <TextView android:id="@+id/taskTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="عنوان فعالیت" android:textColor="#252B45" android:textSize="16sp" android:textStyle="bold" />
+        <TextView android:id="@+id/taskWhen" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:text="۱۴۰۵/۰۱/۰۱ • ۱۲:۰۰" android:textColor="#7D8499" android:textSize="12sp" />
+        <TextView android:id="@+id/taskStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="در انتظار انجام" android:textColor="#008F80" android:textSize="11sp" />
+    </LinearLayout>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textColor="#9AA1B4" android:textSize="25sp" />
+</LinearLayout>

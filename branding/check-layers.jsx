@@ -1,0 +1,1 @@
+var d=app.activeDocument; var f=new File("C:/Users/ASUS/AndroidStudioProjects/DailyPlanner/branding/layer-check.txt"); f.open("w"); f.writeln("Document: "+d.name); f.writeln("Layers: "+d.layers.length); for(var i=0;i<d.layers.length;i++){f.writeln((i+1)+". "+d.layers[i].name+" | visible="+d.layers[i].visible+" | locked="+d.layers[i].locked);} f.close();
