@@ -1,32 +1,57 @@
-﻿# برنامه‌ریز روزانه (DailyPlanner)
+# DailyPlanner
 
-پروژه کامل اپلیکیشن اندرویدی برنامه‌ریز روزانه، پیاده‌سازی‌شده با **Java** و رابط کاربری **XML**.
+A Persian, right-to-left Android application for managing daily tasks, habits, and time. The Android application source is written in **Java**, and its user interface is built with **XML layouts**.
 
-## امکانات
-- ثبت و مدیریت فعالیت‌ها و کارها
-- انتخاب تاریخ شمسی و ساعت
-- یادآوری و اعلان فعالیت‌ها
-- تقویم و نمایش برنامه روزانه
-- مدیریت عادت‌ها و آمار
-- تایمر تمرکز
-- پخش موسیقی پس‌زمینه
-- پوسته روشن و تاریک
-- رابط کاربری فارسی و راست‌به‌چپ
-- ذخیره‌سازی اطلاعات با SQLite
+## Main features
 
-## فناوری‌ها
-- Java 11
+- Create and manage daily tasks and activities
+- Task dates, times, reminders, priorities, and categories
+- Jalali (Persian) calendar
+- Habit tracking
+- Focus timer
+- Music playback and application settings
+- SQLite local data storage
+- Persian RTL interface and theme support
+
+## Technology
+
+- Java (Android application source)
 - Android SDK
-- XML layouts
+- Android Views and XML
 - SQLite
 - Gradle
 
-## ساخت پروژه
-پروژه را در Android Studio باز کنید و پس از همگام‌سازی Gradle، از مسیر Build > Build Bundle(s) / APK(s) فایل APK را بسازید.
+Note: files ending in .gradle.kts are Gradle build configuration scripts. The Android application source contains no Kotlin files.
 
-## خروجی‌ها
-- فایل نصب نهایی: `deliverables/DailyPlanner-v2.0-final.apk`
-- ویدیوی نمایش برنامه: `deliverables/DailyPlanner-demo.mp4`
+## Open and build
 
-## شناسه برنامه
-`ir.dailyplanner.app`
+1. Open the project root in Android Studio.
+2. Allow Gradle Sync to finish.
+3. Select an Android device or emulator.
+4. Build a debug APK using Build > Build Bundle(s) / APK(s) > Build APK(s).
+
+On Windows, run this command from the project root:
+
+    .\gradlew.bat :app:assembleDebug
+
+## Technical details
+
+- Application ID: ir.dailyplanner.app
+- Minimum SDK: API 23
+- Compile SDK: 37
+- Target SDK: 36
+
+## Project structure
+
+- app/src/main/java/ - Java application classes
+- app/src/main/res/ - XML layouts, resources, and launcher assets
+- app/src/main/assets/ - application assets
+- docs/ - quality, release, and project history documentation
+
+## Delivery files and signing security
+
+The APK and demo video are kept in the local deliverables folder and are intentionally not part of the source Git repository. Never upload the release signing key (.jks) or signing credentials to GitHub.
+
+## Git history
+
+This repository preserves the actual commits available from development. See docs/PROJECT_HISTORY.md for the preserved commit record and its limitations.
