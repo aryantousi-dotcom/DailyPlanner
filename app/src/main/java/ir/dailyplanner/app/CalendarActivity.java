@@ -37,7 +37,6 @@ public class CalendarActivity extends BaseActivity {
         reloadTasks();
         renderMonth();
         renderSelectedDay();
-        ThemeUtils.apply(this,root);
     }
 
     private void buildScreen() {
@@ -260,7 +259,7 @@ public class CalendarActivity extends BaseActivity {
 
     @Override protected void onResume() {
         super.onResume();
-        if(db!=null){dark=ThemeUtils.dark(this);reloadTasks();renderMonth();renderSelectedDay();ThemeUtils.apply(this,root);}
+        if(db!=null){dark=ThemeUtils.dark(this);reloadTasks();renderMonth();renderSelectedDay();}
     }
     @Override protected void onDestroy(){if(db!=null)db.close();super.onDestroy();}
 }

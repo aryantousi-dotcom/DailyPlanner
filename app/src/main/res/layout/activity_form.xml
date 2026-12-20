@@ -24,13 +24,13 @@
             android:layout_marginTop="6dp" android:padding="12dp"/>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="دسته‌بندی" android:textColor="#39415F" android:textStyle="bold" android:layout_marginTop="16dp"/>
-        <Spinner android:id="@+id/categorySpinner" android:layout_width="match_parent" android:layout_height="48dp"/>
+        <ir.dailyplanner.app.NoDimSpinner android:id="@+id/categorySpinner" android:layout_width="match_parent" android:layout_height="48dp" android:spinnerMode="dropdown"/>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="اولویت" android:textColor="#39415F" android:textStyle="bold" android:layout_marginTop="12dp"/>
-        <Spinner android:id="@+id/prioritySpinner" android:layout_width="match_parent" android:layout_height="48dp"/>
+        <ir.dailyplanner.app.NoDimSpinner android:id="@+id/prioritySpinner" android:layout_width="match_parent" android:layout_height="48dp" android:spinnerMode="dropdown"/>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="تکرار فعالیت" android:textColor="#39415F" android:textStyle="bold" android:layout_marginTop="12dp"/>
-        <Spinner android:id="@+id/recurrenceSpinner" android:layout_width="match_parent" android:layout_height="48dp"/>
+        <ir.dailyplanner.app.NoDimSpinner android:id="@+id/recurrenceSpinner" android:layout_width="match_parent" android:layout_height="48dp" android:spinnerMode="dropdown"/>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="تاریخ انجام" android:textColor="#39415F" android:textStyle="bold" android:layout_marginTop="18dp"/>
         <Button android:id="@+id/chooseDate" android:layout_width="match_parent" android:layout_height="wrap_content"

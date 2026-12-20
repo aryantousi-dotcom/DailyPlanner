@@ -43,8 +43,16 @@ The Debug APK was built and installed on an Android 16 (API 36) emulator. The ap
 - File picking and backup/restore flows in `MusicActivity`, `TaskFormActivity`, and `SettingsActivity` still use the legacy Activity result flow and should be migrated after an AndroidX Activity dependency is available and verified.
 - The project currently has no automated unit or instrumentation test source sets.
 - The project uses several large Activity classes with UI construction, persistence, and business logic mixed together. Further separation into repository/service/helper classes should be incremental and protected by tests.
-- `android.aapt2FromMavenOverride` points to a local SDK tool and causes an experimental-option warning. It is currently retained because the local offline build depends on the configured AAPT2 executable; remove it only after verifying a portable build with the normal Android Gradle Plugin toolchain.
+- The local AAPT2 override is kept only in the developer's user-level Gradle properties and is not committed to the project. This keeps the repository portable; the override can be removed on machines where the standard Android Gradle Plugin AAPT2 artifact is available.
 - The edge-to-edge layouts and predictive-back behavior should be visually exercised on multiple Android versions and screen sizes.
+
+## Final cleanup — 2026-12-20
+
+- Removed the unused duplicate APK copy from `deliverables` after verifying it was byte-for-byte identical to the retained APK.
+- Removed the restricted full-screen-intent permission and its code path. Reminders remain high-priority notifications with tap-to-open and action buttons; exact-alarm scheduling remains separately supported.
+- Restored access to the existing statistics screen through Settings; `StatsActivity` remains registered and its implementation is retained.
+- Confirmed the app source set contains Java files only; Gradle Kotlin DSL files are build configuration, not app source.
+- Built and installed the signed Release APK on the API 36 emulator. Its signing certificate matches the previously submitted APK; final APK SHA-256: `a09e27a8476600b39a52ac77e5c3c575ea3e8dd5697a2e21903f2bac1a8d5b2f`.
 
 ## Google Play release checklist
 
@@ -61,3 +69,21 @@ The Debug APK was built and installed on an Android 16 (API 36) emulator. The ap
 ## Important release note
 
 A successful Debug build and emulator launch do not guarantee Google Play approval. Store acceptance depends on the final signed bundle, policy declarations, permission eligibility, privacy disclosures, app behavior, and review outcome.
+
+
+## Refactoring pass — 2026-12-19 (DailyPlanner 1.6)
+
+- Created a point-in-time source backup before editing: `deliverables/refactor-backup-20261219-213008/`.
+- Tightened exception handling in audio URI permission handling, receiver lifecycle cleanup, MediaPlayer state cleanup, and external-activity launch fallbacks. Expected platform failures are now caught with narrower exception types rather than silently swallowing arbitrary exceptions.
+- Added an explicit notification-service availability guard in `FocusTimerReceiver` and documented why notification permission failures are non-fatal after timer state is persisted.
+- Confirmed the source set contains Java application classes only; Gradle Kotlin DSL files (`*.gradle.kts`) are build scripts, not Kotlin application source.
+- Debug compilation succeeded after the changes.
+- Release compilation and packaging succeeded with `:app:assembleRelease -x lintVitalRelease`.
+- Installed the refactor APK on the API 36 emulator successfully and launched the app with `monkey`; the inspected logcat window showed no `FATAL EXCEPTION`.
+- Release APK signature SHA-256: `22f36307622fb1280153a56ebb95bd05a86c77935c71530a2a32a1dfcbbbc66c`.
+
+### Verification limitations for this pass
+
+- Android Lint could not execute because `com.android.tools.lint:lint-gradle:32.5.3` is not available from the configured repositories/cache. This is not a clean Lint result; `lintDebug` and the release lint-vital task remain unverified.
+- Emulator installation and launch are smoke tests only. Reminder delivery, reboot restoration, audio playback/volume, database backup/restore, and all navigation flows still require a dedicated regression pass; physical-device behavior has not been verified in this pass.
+- The current app still has several large Activity classes that mix view construction, persistence, and business rules. Splitting those into repositories/view helpers should be done incrementally with automated tests to avoid changing behavior. No broad class/API rename was applied because it would create unnecessary compatibility risk without a test suite.

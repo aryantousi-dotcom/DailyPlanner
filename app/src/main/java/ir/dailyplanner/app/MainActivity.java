@@ -26,7 +26,6 @@ public class MainActivity extends BaseActivity {
         super.onCreate(bundle);
         setContentView(R.layout.activity_main);
         View themedRoot=findViewById(R.id.mainRoot);
-        ThemeUtils.apply(this,themedRoot);
         applyPendingRestore();
         db = new DatabaseHelper(this);
         // Clear stale overdue alarms on launch; only future reminders should ring.
@@ -36,9 +35,7 @@ public class MainActivity extends BaseActivity {
         summary = findViewById(R.id.summaryText);
         searchInput = findViewById(R.id.searchInput);
         filterSpinner = findViewById(R.id.filterSpinner);
-        ArrayAdapter<String> filtersAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, FILTERS);
-        filtersAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        filterSpinner.setAdapter(filtersAdapter);
+        filterSpinner.setAdapter(ThemeUtils.spinnerAdapter(this, FILTERS));
 
         adapter = new TaskAdapter(this, new TaskAdapter.Listener() {
             @Override public void onOpen(Task task) {

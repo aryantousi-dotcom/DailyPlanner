@@ -43,6 +43,7 @@ public class FocusTimerReceiver extends BroadcastReceiver {
         p.edit().putString("mode",mode).putLong("remaining",next).putLong("deadline",0)
             .putBoolean("running",false).putInt("completed",completed).apply();
         NotificationManager nm=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
         if(Build.VERSION.SDK_INT>=26)nm.createNotificationChannel(new NotificationChannel(CHANNEL,"تایمر تمرکز",NotificationManager.IMPORTANCE_HIGH));
         Intent open=new Intent(c,FocusActivity.class);open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent content=PendingIntent.getActivity(c,7002,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
@@ -52,6 +53,8 @@ public class FocusTimerReceiver extends BroadcastReceiver {
             .setContentText(title).setStyle(new Notification.BigTextStyle().bigText("بازه قبلی به پایان رسید. "+title))
             .setAutoCancel(true).setContentIntent(content);
         if(Build.VERSION.SDK_INT<26)b.setPriority(Notification.PRIORITY_HIGH);
-        try{nm.notify(7003,b.build());}catch(SecurityException ignored){}
+        try { nm.notify(7003, b.build()); } catch (SecurityException ignored) {
+            // Notification permission may be disabled; timer state is already saved.
+        }
     }
 }

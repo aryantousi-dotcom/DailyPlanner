@@ -75,7 +75,6 @@ public class FocusActivity extends BaseActivity {
         todayTotal=new TextView(this);todayTotal.setTextColor(muted);todayTotal.setTextSize(15);todayTotal.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams ttp=new LinearLayout.LayoutParams(-1,-2);ttp.topMargin=dp(10);root.addView(todayTotal,ttp);
         updateUi();
-        ThemeUtils.apply(this,root);
     }
     private void addMode(LinearLayout row,String label,String value,int accent){
         Button b=new Button(this);b.setText(label);b.setTextSize(12);
@@ -121,7 +120,7 @@ public class FocusActivity extends BaseActivity {
         getSharedPreferences(PREF,0).edit().putString("mode",mode).putLong("remaining",remaining)
             .putLong("deadline",deadline).putBoolean("running",running).putInt("completed",completed).apply();
     }
-    @Override protected void onResume(){super.onResume();loadState();ThemeUtils.apply(this,root);if(running){if(deadline<=System.currentTimeMillis())onTimerFinished();else {FocusTimerReceiver.schedule(this,deadline);handler.post(ticker);}}updateUi();}
+    @Override protected void onResume(){super.onResume();loadState();if(running){if(deadline<=System.currentTimeMillis())onTimerFinished();else {FocusTimerReceiver.schedule(this,deadline);handler.post(ticker);}}updateUi();}
     @Override protected void onPause(){super.onPause();if(running){remaining=Math.max(0,deadline-System.currentTimeMillis());saveState();}handler.removeCallbacks(ticker);}
     @Override protected void onDestroy(){
         handler.removeCallbacks(ticker);

@@ -8,8 +8,8 @@
         <TextView android:id="@+id/detailDate" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#394B91" android:textSize="15sp" android:layout_marginTop="24dp"/>
         <TextView android:id="@+id/detailTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#394B91" android:textSize="15sp" android:layout_marginTop="10dp"/>
         <TextView android:id="@+id/detailStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#008F80" android:textSize="15sp" android:layout_marginTop="10dp"/>
-        <Button android:id="@+id/toggleButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="تغییر وضعیت انجام" android:layout_marginTop="28dp" android:backgroundTint="#00A896"/>
-        <Button android:id="@+id/editButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ویرایش فعالیت" android:backgroundTint="#4557A5"/>
-        <Button android:id="@+id/deleteButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="حذف فعالیت" android:backgroundTint="#C94C4C"/>
+        <Button android:id="@+id/toggleButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="تغییر وضعیت انجام" android:layout_marginTop="28dp" android:layout_marginBottom="5dp" android:backgroundTint="#00A896" android:textColor="#FFFFFF" android:minHeight="48dp"/>
+        <Button android:id="@+id/editButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ویرایش فعالیت" android:layout_marginTop="5dp" android:layout_marginBottom="5dp" android:backgroundTint="#536DFE" android:textColor="#FFFFFF" android:minHeight="48dp"/>
+        <Button android:id="@+id/deleteButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="حذف فعالیت" android:layout_marginTop="5dp" android:layout_marginBottom="4dp" android:backgroundTint="#E05260" android:textColor="#FFFFFF" android:minHeight="48dp"/>
     </LinearLayout>
 </ScrollView>

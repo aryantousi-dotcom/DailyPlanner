@@ -25,7 +25,7 @@
 پروژه را در Android Studio باز کنید و پس از همگام‌سازی Gradle، از مسیر Build > Build Bundle(s) / APK(s) فایل APK را بسازید.
 
 ## خروجی‌ها
-- فایل نصب: `deliverables/DailyPlanner-debug.apk`
+- فایل نصب نهایی: `deliverables/DailyPlanner-v2.0-final.apk`
 - ویدیوی نمایش برنامه: `deliverables/DailyPlanner-demo.mp4`
 
 ## شناسه برنامه

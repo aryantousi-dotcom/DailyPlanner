@@ -2,12 +2,16 @@ package ir.dailyplanner.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.AlarmManager;
+
 import android.app.TimePickerDialog;
 import android.content.*;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,6 +35,7 @@ public class TaskFormActivity extends BaseActivity {
     private final Calendar cal = Calendar.getInstance();
     private Task old;
     private boolean dark = false, previewPlaying = false, userSeeking = false;
+    private boolean resumeSaveAfterAlarmPermission = false;
     private int musicDuration = 0;
     private static final String[] CATEGORIES ={"عمومی","شخصی","دانشگاه","کار","سلامتی","ورزش","مطالعه"};
     private static final String[] PRIORITIES={"کم","متوسط","زیاد","فوری"};
@@ -53,7 +58,6 @@ public class TaskFormActivity extends BaseActivity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_form);
-        ThemeUtils.apply(this,findViewById(android.R.id.content));
         dark=ThemeUtils.dark(this);
         db=new DatabaseHelper(this);
         title=findViewById(R.id.titleInput);description=findViewById(R.id.descriptionInput);
@@ -64,7 +68,7 @@ public class TaskFormActivity extends BaseActivity {
         LinearLayout root=(LinearLayout)findViewById(R.id.saveButton).getParent();
 
         addLabel(root,"پیام اختصاصی هنگام زنگ آلارم");
-        messagePresetSpinner=new Spinner(this);setSpinner(messagePresetSpinner,MESSAGE_PRESETS);insert(root,messagePresetSpinner);
+        messagePresetSpinner=new NoDimSpinner(this,Spinner.MODE_DROPDOWN);setSpinner(messagePresetSpinner,MESSAGE_PRESETS);insert(root,messagePresetSpinner);
         alarmMessageInput=new EditText(this);alarmMessageInput.setHint("پیام دلخواهت را بنویس...");alarmMessageInput.setTextSize(15);alarmMessageInput.setMinLines(2);alarmMessageInput.setGravity(Gravity.TOP|Gravity.RIGHT);alarmMessageInput.setPadding(12,10,12,10);insert(root,alarmMessageInput);
         messagePresetSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
             public void onNothingSelected(AdapterView<?> p){}
@@ -87,10 +91,25 @@ public class TaskFormActivity extends BaseActivity {
         pickMusic.setOnClickListener(v->pickAudio());
         addLabel(root,"یا یکی از موسیقی‌های آماده را انتخاب کن");
         for(int n=0;n<MUSIC_NAMES.length;n++)addMusicChoice(root,n);
-        alarmSoundButton=button("انتخاب صدای اختصاصی از حافظه");insert(root,alarmSoundButton);
+        alarmSoundButton=button("انتخاب صدای اختصاصی از حافظه");
+        LinearLayout.LayoutParams soundButtonParams=new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
+        soundButtonParams.bottomMargin=dp(7);root.addView(alarmSoundButton,root.indexOfChild(findViewById(R.id.saveButton)),soundButtonParams);
         alarmSoundButton.setOnClickListener(v->pickAudio());
 
-        reminderCheck=new CheckBox(this);reminderCheck.setText("یادآوری در زمان تعیین‌شده");reminderCheck.setTextSize(15);reminderCheck.setPadding(4,18,4,18);insert(root,reminderCheck);
+        addLabel(root,"میزان صدای موسیقی فعالیت");
+        LinearLayout volumeRow=new LinearLayout(this);volumeRow.setOrientation(LinearLayout.HORIZONTAL);volumeRow.setGravity(Gravity.CENTER_VERTICAL);
+        SeekBar activityVolume=new SeekBar(this);activityVolume.setMax(100);
+        TextView activityVolumeValue=label(getSharedPreferences("settings",0).getInt("music_volume",75)+"٪",13);
+        volumeRow.addView(activityVolume,new LinearLayout.LayoutParams(0,dp(42),1));
+        volumeRow.addView(activityVolumeValue,new LinearLayout.LayoutParams(dp(48),-2));insert(root,volumeRow);
+        activityVolume.setProgress(getSharedPreferences("settings",0).getInt("music_volume",75));
+        activityVolume.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onProgressChanged(SeekBar s,int value,boolean fromUser){activityVolumeValue.setText(value+"٪");if(fromUser){getSharedPreferences("settings",0).edit().putInt("music_volume",value).apply();Intent vi=new Intent(TaskFormActivity.this,MusicPlaybackService.class);vi.setAction(MusicPlaybackService.ACTION_VOLUME);vi.putExtra("volume",value/100f);startService(vi);}}
+            public void onStartTrackingTouch(SeekBar s){} public void onStopTrackingTouch(SeekBar s){}
+        });
+
+        reminderCheck=new CheckBox(this);reminderCheck.setText("یادآوری در زمان تعیین‌شده");reminderCheck.setTextSize(15);reminderCheck.setPadding(4,18,4,18);
+        LinearLayout.LayoutParams reminderParams=new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);reminderParams.topMargin=dp(7);insertWithParams(root,reminderCheck,reminderParams);
         findViewById(R.id.backButton).setOnClickListener(v->finish());
         date=String.format(Locale.US,"%04d/%02d/%02d",cal.get(Calendar.YEAR),cal.get(Calendar.MONTH)+1,cal.get(Calendar.DAY_OF_MONTH));
         time=String.format(Locale.US,"%02d:%02d",cal.get(Calendar.HOUR_OF_DAY),cal.get(Calendar.MINUTE));
@@ -104,6 +123,9 @@ public class TaskFormActivity extends BaseActivity {
                 alarmSoundUri=old.alarmSoundUri;
                 updateMusicName();
             }
+        } else {
+            alarmSoundUri="";
+            updateMusicName();
         }
         refresh();
         findViewById(R.id.chooseDate).setOnClickListener(v->JalaliDate.showPicker(this,date,selected->{date=selected;refresh();}));
@@ -120,7 +142,11 @@ public class TaskFormActivity extends BaseActivity {
         insert(root,row);
     }
     private String resourceUri(int res){return "android.resource://"+getPackageName()+"/"+res;}
-    private void playSelectedMusic(){sendMusic(MusicPlaybackService.ACTION_RESUME,alarmSoundUri);}
+    private void playSelectedMusic(){
+        int volume=getSharedPreferences("settings",0).getInt("music_volume",75);
+        Intent volumeIntent=new Intent(this,MusicPlaybackService.class);volumeIntent.setAction(MusicPlaybackService.ACTION_VOLUME);volumeIntent.putExtra("volume",volume/100f);startService(volumeIntent);
+        sendMusic(MusicPlaybackService.ACTION_RESUME,alarmSoundUri);
+    }
     private void sendMusic(String action,String uri){
         Intent i=new Intent(this,MusicPlaybackService.class);i.setAction(action);
         if(uri!=null){i.putExtra(MusicPlaybackService.EXTRA_URI,uri);i.putExtra("track_title",displayMusicName(uri));}
@@ -133,17 +159,25 @@ public class TaskFormActivity extends BaseActivity {
         super.onActivityResult(request,result,data);
         if(request==PICK_AUDIO&&result==RESULT_OK&&data!=null&&data.getData()!=null){
             Uri uri=data.getData();alarmSoundUri=uri.toString();
-            try{getContentResolver().takePersistableUriPermission(uri,data.getFlags()&Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(Exception ignored){}
+            try{getContentResolver().takePersistableUriPermission(uri,data.getFlags()&Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(SecurityException ignored){}
             updateMusicName();
         }
     }
     private void addLabel(LinearLayout root,String value){TextView t=label(value,15);t.setPadding(4,18,4,5);insert(root,t);}
     private void insert(LinearLayout root,View view){root.addView(view,root.indexOfChild(findViewById(R.id.saveButton)),new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));}
+    private void insertWithParams(LinearLayout root,View view,LinearLayout.LayoutParams params){root.addView(view,root.indexOfChild(findViewById(R.id.saveButton)),params);}
+    private int dp(int value){return (int)(value*getResources().getDisplayMetrics().density+0.5f);}
     private TextView label(String value,int size){TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(dark?0xFFFFFFFF:0xFF252B45);return t;}
     private Button button(String value){Button b=new Button(this);b.setText(value);return b;}
     private String formatTime(int ms){int s=Math.max(0,ms/1000);return String.format(Locale.US,"%02d:%02d",s/60,s%60);}
-    @Override protected void onResume(){super.onResume();if(Build.VERSION.SDK_INT>=33)registerReceiver(musicReceiver,new IntentFilter(STATE_ACTION),Context.RECEIVER_NOT_EXPORTED);else registerReceiver(musicReceiver,new IntentFilter(STATE_ACTION));Intent i=new Intent(this,MusicPlaybackService.class);i.setAction(MusicPlaybackService.ACTION_STATE);startService(i);}
-    @Override protected void onPause(){try{unregisterReceiver(musicReceiver);}catch(Exception ignored){}super.onPause();}
+    @Override protected void onResume(){
+        super.onResume();
+        if(Build.VERSION.SDK_INT>=33)registerReceiver(musicReceiver,new IntentFilter(STATE_ACTION),Context.RECEIVER_NOT_EXPORTED);
+        else registerReceiver(musicReceiver,new IntentFilter(STATE_ACTION));
+        Intent i=new Intent(this,MusicPlaybackService.class);i.setAction(MusicPlaybackService.ACTION_STATE);startService(i);
+        if(resumeSaveAfterAlarmPermission){resumeSaveAfterAlarmPermission=false;save();}
+    }
+    @Override protected void onPause(){try{unregisterReceiver(musicReceiver);}catch(SecurityException ignored){}super.onPause();}
 
     @Override
     protected void onDestroy() {
@@ -153,14 +187,54 @@ public class TaskFormActivity extends BaseActivity {
         }
         super.onDestroy();
     }
-    private void setSpinner(Spinner spinner,String[] values){ArrayAdapter<String>a=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,values);a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);spinner.setAdapter(a);}
+    private void setSpinner(Spinner spinner,String[] values){spinner.setAdapter(ThemeUtils.spinnerAdapter(this,values));}
     private void select(Spinner spinner,String[] values,String value){for(int i=0;i<values.length;i++)if(values[i].equals(value)){spinner.setSelection(i);return;}}
     private void refresh(){dateText.setText(JalaliDate.display(date));timeText.setText(time);}
     private void save(){
-        String name=title.getText().toString().trim();if(name.isEmpty()){title.setError("عنوان فعالیت را وارد کنید");title.requestFocus();return;}
+        String name=title.getText().toString().trim();
+        if(name.isEmpty()){title.setError("عنوان فعالیت را وارد کنید");title.requestFocus();return;}
+        if(reminderCheck.isChecked() && requestAlarmAccessIfNeeded())return;
+        saveTask();
+    }
+
+    /** Ask for Android's special alarm permissions only when the user enables an alarm. */
+    private boolean requestAlarmAccessIfNeeded(){
+        if(Build.VERSION.SDK_INT>=31){
+            AlarmManager alarms=(AlarmManager)getSystemService(ALARM_SERVICE);
+            if(alarms!=null&&!alarms.canScheduleExactAlarms()){
+                new AlertDialog.Builder(this)
+                        .setTitle("اجازه زمان‌بندی دقیق آلارم")
+                        .setMessage("برای زنگ خوردن آلارم در ساعت دقیق، دسترسی «آلارم‌ها و یادآورها» را فعال کن. بدون آن، اندروید ممکن است یادآور را با کمی تأخیر اجرا کند.")
+                        .setPositiveButton("فعال‌سازی",(dialog,which)->{
+                            resumeSaveAfterAlarmPermission=true;
+                            try{
+                                Intent settings=new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                        Uri.parse("package:"+getPackageName()));
+                                startActivity(settings);
+                            }catch(Exception e){
+                                resumeSaveAfterAlarmPermission=false;
+                                Toast.makeText(this,"تنظیم این مجوز در دستگاه در دسترس نیست.",Toast.LENGTH_LONG).show();
+                            }
+                        })
+                        .setNegativeButton("ادامه با زمان‌بندی معمولی",(dialog,which)->saveTask())
+                        .show();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void saveTask(){
+        String name=title.getText().toString().trim();
+        if(name.isEmpty()){title.setError("عنوان فعالیت را وارد کنید");title.requestFocus();return;}
         String recurrence=RECURRENCE_VALUES[recurrenceSpinner.getSelectedItemPosition()];
-        Task t=new Task(id,name,description.getText().toString().trim(),date,time,old!=null&&old.done,CATEGORIES[categorySpinner.getSelectedItemPosition()],prioritySpinner.getSelectedItemPosition()+1,recurrence,reminderCheck.isChecked(),alarmMessageInput.getText().toString().trim(),alarmSoundUri);
-        if(id==-1)t.id=db.insert(t);else db.update(t);
-        ReminderScheduler.schedule(this,t);Toast.makeText(this,"فعالیت ذخیره شد",Toast.LENGTH_SHORT).show();finish();
+        Task task=new Task(id,name,description.getText().toString().trim(),date,time,
+                old!=null&&old.done,CATEGORIES[categorySpinner.getSelectedItemPosition()],
+                prioritySpinner.getSelectedItemPosition()+1,recurrence,reminderCheck.isChecked(),
+                alarmMessageInput.getText().toString().trim(),alarmSoundUri);
+        if(id==-1)task.id=db.insert(task);else db.update(task);
+        ReminderScheduler.schedule(this,task);
+        Toast.makeText(this,"فعالیت ذخیره شد",Toast.LENGTH_SHORT).show();
+        finish();
     }
 }

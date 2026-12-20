@@ -19,6 +19,9 @@ keystore.properties
 *.jks
 *.keystore
 
+# Keep the already-submitted Bazaar APK local; publish the newly verified final APK separately.
+/deliverables/DailyPlanner-v2.0.apk
+
 
 # Root-level screenshots used during development
 /form-light-final.png

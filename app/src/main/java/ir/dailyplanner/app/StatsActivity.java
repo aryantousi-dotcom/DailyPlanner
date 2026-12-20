@@ -33,7 +33,6 @@ public class StatsActivity extends BaseActivity {
         ScrollView scroll=new ScrollView(this);LinearLayout.LayoutParams scrollP=new LinearLayout.LayoutParams(-1,0,1);scrollP.topMargin=dp(12);root.addView(scroll,scrollP);
         content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);scroll.addView(content);
         refresh();
-        ThemeUtils.apply(this,root);
     }
     private void refresh(){
         content.removeAllViews();
@@ -104,6 +103,6 @@ public class StatsActivity extends BaseActivity {
     private TextView text(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(null,1);t.setGravity(Gravity.CENTER_VERTICAL);return t;}
     private String duration(int sec){return numbers.format(sec/3600)+" ساعت و "+numbers.format((sec%3600)/60)+" دقیقه";}
     private int dp(int v){return (int)(v*getResources().getDisplayMetrics().density+0.5f);}
-    @Override protected void onResume(){super.onResume();if(content!=null){refresh();ThemeUtils.apply(this,findViewById(android.R.id.content));}}
+    @Override protected void onResume(){super.onResume();if(content!=null){refresh();}}
     @Override protected void onDestroy(){if(db!=null)db.close();super.onDestroy();}
 }

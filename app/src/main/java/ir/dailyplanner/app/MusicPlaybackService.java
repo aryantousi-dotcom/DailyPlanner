@@ -65,12 +65,15 @@ public class MusicPlaybackService extends Service {
     // Legacy focus release is required on devices below API 26.
     @SuppressWarnings("deprecation")
     private void abandonAudioFocus(){
-        try{if(Build.VERSION.SDK_INT>=26&&focusRequest!=null)audioManager.abandonAudioFocusRequest(focusRequest);else if(audioManager!=null&&focusListener!=null)audioManager.abandonAudioFocus(focusListener);}catch(Exception ignored){}
+        try{if(Build.VERSION.SDK_INT>=26&&focusRequest!=null)audioManager.abandonAudioFocusRequest(focusRequest);else if(audioManager!=null&&focusListener!=null)audioManager.abandonAudioFocus(focusListener);}catch(IllegalStateException ignored){}
         focusPaused=false;
     }
     @Override public int onStartCommand(Intent intent,int flags,int startId){
         if(intent==null)return START_NOT_STICKY;
         String action=intent.getAction();Log.i(TAG,"onStartCommand action="+action);
+        // ACTION_RESUME may arrive through startForegroundService after Android recreated the service.
+        // Promote it immediately so the system never kills playback for missing the foreground deadline.
+        if(ACTION_RESUME.equals(action)){createChannel();startAsForeground("در حال آماده‌سازی موسیقی");}
         if(ACTION_PLAY.equals(action)){
             String uri=intent.getStringExtra(EXTRA_URI);alarmMode=intent.getBooleanExtra("alarm_mode",false);
             trackTitle=intent.getStringExtra("track_title");if(trackTitle==null)trackTitle="";
@@ -81,9 +84,9 @@ public class MusicPlaybackService extends Service {
         else if(ACTION_PAUSE.equals(action)){if(player!=null&&prepared){resumePosition=player.getCurrentPosition();getSharedPreferences("music_state",0).edit().putInt("position",resumePosition).apply();}if(player!=null&&player.isPlaying())player.pause();if(ambientTrack!=null&&ambientTrack.getPlayState()==AudioTrack.PLAYSTATE_PLAYING)ambientTrack.pause();abandonAudioFocus();updateNotification("مکث شده");broadcastState();}
         else if(ACTION_RESUME.equals(action)){String requested=intent.getStringExtra(EXTRA_URI);if(requested!=null&&!requested.isEmpty()&&!requested.equals(currentUri)){currentUri=requested;resumePosition=0;getSharedPreferences("music_state",0).edit().putString("uri",currentUri).putInt("position",0).apply();play(currentUri,false);}else if(player!=null&&prepared&&!player.isPlaying()){AudioAttributes attrs=new AudioAttributes.Builder().setUsage(alarmMode?AudioAttributes.USAGE_ALARM:AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();requestAudioFocus(attrs);player.start();updateNotification(alarmMode?"صدای آلارم در حال پخش":"موسیقی در حال پخش");}else if(player==null&&!currentUri.isEmpty()){play(currentUri,false);}else if(ambientTrack!=null&&ambientTrack.getPlayState()!=AudioTrack.PLAYSTATE_PLAYING){AudioAttributes attrs=new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();requestAudioFocus(attrs);ambientTrack.play();updateNotification("موسیقی در حال پخش");}broadcastState();}
         else if(ACTION_SEEK.equals(action)){if(player!=null&&prepared){int p=Math.max(0,Math.min(intent.getIntExtra("position",0),player.getDuration()));player.seekTo(p);broadcastState();}}
-        else if(ACTION_STATE.equals(action)){broadcastState();if(player==null&&ambientTrack==null)stopSelf();}
+        else if(ACTION_STATE.equals(action)){broadcastState();if(player==null&&ambientTrack==null)stopSelf(startId);}
         else if(ACTION_STOP.equals(action)){stopPlayback();stopSelf();}
-        else if(ACTION_VOLUME.equals(action)){volume=Math.max(0f,Math.min(1f,intent.getFloatExtra("volume",0.8f)));if(player!=null)player.setVolume(volume,volume);if(ambientTrack!=null)ambientTrack.setVolume(volume);if(player==null&&ambientTrack==null)stopSelf();}
+        else if(ACTION_VOLUME.equals(action)){volume=Math.max(0f,Math.min(1f,intent.getFloatExtra("volume",0.8f)));if(player!=null)player.setVolume(volume,volume);if(ambientTrack!=null)ambientTrack.setVolume(volume);if(player==null&&ambientTrack==null)stopSelf(startId);}
         else if(ACTION_TIMER.equals(action)){int minutes=intent.getIntExtra("minutes",0);if(stopRunnable!=null)handler.removeCallbacks(stopRunnable);if(minutes>0){stopRunnable=()->{stopPlayback();stopSelf();};handler.postDelayed(stopRunnable,minutes*60_000L);}}
         return START_NOT_STICKY;
     }
@@ -114,7 +117,7 @@ public class MusicPlaybackService extends Service {
     private void broadcastState(){
         Intent i=new Intent(STATE_ACTION);i.setPackage(getPackageName());
         int position=0,duration=0;boolean isPlaying=false;
-        if(player!=null&&prepared){try{position=player.getCurrentPosition();duration=player.getDuration();isPlaying=player.isPlaying();}catch(Exception ignored){}}
+        if(player!=null&&prepared){try{position=player.getCurrentPosition();duration=player.getDuration();isPlaying=player.isPlaying();}catch(IllegalStateException ignored){}}
         i.putExtra("position",position);i.putExtra("duration",duration);i.putExtra("playing",isPlaying);i.putExtra("title",trackTitle);sendBroadcast(i);
     }
     // The pre-channel notification constructor is used only below API 26.
@@ -148,8 +151,8 @@ public class MusicPlaybackService extends Service {
     }
     private void stopPlayerOnly(){
         abandonAudioFocus();handler.removeCallbacks(stateRunnable);ambientRunning=false;
-        if(ambientTrack!=null){try{ambientTrack.pause();ambientTrack.flush();ambientTrack.stop();}catch(Exception ignored){}ambientTrack.release();ambientTrack=null;}
-        if(player!=null){try{if(player.isPlaying())player.stop();}catch(Exception ignored){}player.release();player=null;}prepared=false;
+        if(ambientTrack!=null){try{ambientTrack.pause();ambientTrack.flush();ambientTrack.stop();}catch(IllegalStateException ignored){}ambientTrack.release();ambientTrack=null;}
+        if(player!=null){try{if(player.isPlaying())player.stop();}catch(IllegalStateException ignored){}player.release();player=null;}prepared=false;
     }
     // stopForeground(boolean) is the compatibility path for API 23.
     @SuppressWarnings("deprecation")

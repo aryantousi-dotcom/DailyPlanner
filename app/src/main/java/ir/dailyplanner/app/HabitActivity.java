@@ -12,6 +12,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.graphics.Color;
+import android.content.res.ColorStateList;
 import java.util.ArrayList;
 import java.util.Calendar;
 
@@ -36,7 +37,7 @@ public class HabitActivity extends BaseActivity {
         TextView desc=new TextView(this);desc.setText("هر روز قدم‌های کوچک و پیوسته بردار.");desc.setTextSize(14);desc.setTextColor(dark?Color.LTGRAY:0xFF78809A);root.addView(desc);
         Button add=new Button(this);add.setText("＋ افزودن عادت");add.setOnClickListener(v->showAddDialog());root.addView(add);
         list=new LinearLayout(this);list.setOrientation(LinearLayout.VERTICAL);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(12);root.addView(list,lp);
-        setContentView(scroll);ThemeUtils.apply(this,scroll);render();
+        setContentView(scroll);render();
     }
 
     private void showAddDialog() {
@@ -80,11 +81,13 @@ public class HabitActivity extends BaseActivity {
             TextView schedule=new TextView(this);schedule.setText("روزهای هدف: "+formatDays(h.days));schedule.setTextColor(dark?Color.LTGRAY:0xFF78809A);schedule.setPadding(0,dp(5),0,0);card.addView(schedule);
             TextView streak=new TextView(this);streak.setText("زنجیره‌ی روزهای برنامه: "+h.streak+" روز");streak.setTextColor(dark?0xFF66D6C7:0xFF008F80);streak.setPadding(0,dp(6),0,dp(4));card.addView(streak);
             CheckBox done=new CheckBox(this);boolean scheduled=isScheduledToday(h.days);
-            done.setText(scheduled?"امروز انجام شد":"امروز در برنامه نیست");done.setChecked(h.doneToday);done.setEnabled(scheduled);done.setTextColor(dark?Color.WHITE:0xFF39415F);card.addView(done);
+            done.setText(scheduled?"امروز انجام شد":"امروز در برنامه نیست");done.setChecked(h.doneToday);done.setEnabled(scheduled);done.setTextColor(dark?Color.WHITE:0xFF39415F);
+            done.setButtonTintList(new ColorStateList(new int[][]{new int[]{android.R.attr.state_checked},new int[]{}},new int[]{0xFF00A896,dark?0xFF9AA4B2:0xFF8791A8}));
+            LinearLayout.LayoutParams doneParams=new LinearLayout.LayoutParams(-1,-2);doneParams.topMargin=dp(8);doneParams.bottomMargin=dp(8);card.addView(done,doneParams);
             done.setOnCheckedChangeListener((button,checked)->{db.setHabitDone(h.id,checked);render();});
-            Button delete=new Button(this);delete.setText("حذف عادت");delete.setOnClickListener(v->new AlertDialog.Builder(this).setMessage("این عادت حذف شود؟").setNegativeButton("انصراف",null).setPositiveButton("حذف",(dialog,which)->{db.deleteHabit(h.id);render();}).show());card.addView(delete);
+            Button delete=new Button(this);delete.setText("حذف عادت");delete.setOnClickListener(v->new AlertDialog.Builder(this).setMessage("این عادت حذف شود؟").setNegativeButton("انصراف",null).setPositiveButton("حذف",(dialog,which)->{db.deleteHabit(h.id);render();}).show());LinearLayout.LayoutParams deleteParams=new LinearLayout.LayoutParams(-1,-2);deleteParams.topMargin=dp(8);card.addView(delete,deleteParams);
         }
-        if(pageScroll!=null)ThemeUtils.apply(this,pageScroll);
+
     }
     private int dp(int v){return (int)(v*getResources().getDisplayMetrics().density+0.5f);}
 

@@ -8,8 +8,9 @@ import android.window.OnBackInvokedDispatcher;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 
-/** Shared theme handling and the app's right-edge back-swipe gesture. */
+/** Shared theme handling, safe system-bar insets and Telegram-style left-edge back gesture. */
 public class BaseActivity extends Activity {
     private static final float EDGE_SIZE_DP = 32f;
     private static final float BACK_SWIPE_DISTANCE_DP = 105f;
@@ -20,16 +21,16 @@ public class BaseActivity extends Activity {
     private boolean edgeGesture;
     private int edgeSize;
     private Object systemBackCallback;
+    private View insetRoot;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         edgeSize = dp(EDGE_SIZE_DP);
 
-        // Set the window background before content inflation to avoid a default-color flash.
+        // A themed window background prevents the default black frame during Activity changes.
         getWindow().setBackgroundDrawable(ThemeUtils.backgroundDrawable(this));
 
-        // Bridge Android's predictive-back dispatcher to the existing Activity back flow.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             systemBackCallback = Api33Back.register(this);
         }
@@ -47,35 +48,44 @@ public class BaseActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        installSafeSystemInsets();
         applyThemeToContent();
     }
 
-    @Override
-    public void onWindowFocusChanged(boolean hasFocus) {
-        super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) {
-            applyThemeToContent();
-        }
+    /**
+     * Android 15 enforces edge-to-edge for apps targeting API 35+.
+     * Add the real system-bar insets to the root's existing padding so bottom
+     * navigation never sits underneath the phone's gesture/button navigation area.
+     */
+    private void installSafeSystemInsets() {
+        if (Build.VERSION.SDK_INT < 35) return;
+
+        View content = findViewById(android.R.id.content);
+        if (!(content instanceof ViewGroup) || ((ViewGroup) content).getChildCount() == 0) return;
+        View root = ((ViewGroup) content).getChildAt(0);
+        if (root == insetRoot) return;
+        insetRoot = root;
+
+        int[] basePadding = new int[] {
+                root.getPaddingLeft(), root.getPaddingTop(),
+                root.getPaddingRight(), root.getPaddingBottom()
+        };
+        Api35Insets.install(root, basePadding);
     }
 
     /** Applies the selected theme to the activity's actual content root. */
     private void applyThemeToContent() {
         View content = findViewById(android.R.id.content);
-        if (content == null) {
-            return;
-        }
+        if (content == null) return;
 
         View root = content;
         if (content instanceof ViewGroup && ((ViewGroup) content).getChildCount() > 0) {
             root = ((ViewGroup) content).getChildAt(0);
         }
-
         ThemeUtils.apply(this, root);
-        root.requestLayout();
-        root.invalidate();
     }
 
-    /** API-isolated access keeps Android 12 and earlier free of API 33 class references. */
+    /** API-isolated access keeps older Android releases free of newer API references. */
     private static final class Api33Back {
         static Object register(Activity activity) {
             OnBackInvokedCallback callback = activity::finish;
@@ -90,6 +100,23 @@ public class BaseActivity extends Activity {
         }
     }
 
+    /** API 35 inset calls are isolated from the minimum supported Android versions. */
+    private static final class Api35Insets {
+        static void install(View root, int[] base) {
+            root.setOnApplyWindowInsetsListener((view, insets) -> {
+                android.graphics.Insets bars = insets.getInsets(
+                        WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                view.setPadding(
+                        base[0] + bars.left,
+                        base[1] + bars.top,
+                        base[2] + bars.right,
+                        base[3] + bars.bottom);
+                return insets;
+            });
+            root.requestApplyInsets();
+        }
+    }
+
     private int dp(float value) {
         return (int) (getResources().getDisplayMetrics().density * value + 0.5f);
     }
@@ -97,14 +124,12 @@ public class BaseActivity extends Activity {
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
         final float density = getResources().getDisplayMetrics().density;
-        final float screenWidth = getResources().getDisplayMetrics().widthPixels;
-
         switch (event.getAction()) {
             case MotionEvent.ACTION_DOWN:
                 downX = event.getX();
                 downY = event.getY();
-                // Back is intentionally triggered only by a right-edge swipe toward the left.
-                edgeGesture = downX >= screenWidth - edgeSize;
+                // Telegram-style: start at the left edge and swipe inward to the right.
+                edgeGesture = downX <= edgeSize;
                 break;
 
             case MotionEvent.ACTION_UP:
@@ -113,7 +138,7 @@ public class BaseActivity extends Activity {
                     float deltaY = event.getY() - downY;
                     edgeGesture = false;
 
-                    boolean swipedInward = deltaX < -BACK_SWIPE_DISTANCE_DP * density;
+                    boolean swipedInward = deltaX > BACK_SWIPE_DISTANCE_DP * density;
                     boolean mostlyHorizontal =
                             Math.abs(deltaY) < BACK_SWIPE_MAX_VERTICAL_DP * density;
                     if (swipedInward && mostlyHorizontal) {

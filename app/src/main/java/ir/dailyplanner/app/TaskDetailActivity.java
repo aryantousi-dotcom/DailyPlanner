@@ -11,7 +11,7 @@ public class TaskDetailActivity extends BaseActivity {
     private Task task;
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);setContentView(R.layout.activity_detail);
-        ThemeUtils.apply(this,findViewById(android.R.id.content));db=new DatabaseHelper(this);
+        db=new DatabaseHelper(this);
         findViewById(R.id.backButton).setOnClickListener(v->finish());
         long id=getIntent().getLongExtra("id",-1);task=db.get(id);
         if(task==null){finish();return;}
